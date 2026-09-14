@@ -23,3 +23,24 @@ This project aims to:
 - RESTful API: Backend built with FastAPI for efficient handling of prediction requests.
 
 ---
+
+## 📊 Features (Dataset)
+
+The dataset contains the following features:
+
+| Feature Name                   | Description                                         | Type         |
+|-------------------------------|-----------------------------------------------------|--------------|
+| `ID`                          | Unique identifier for each record                   | Numeric      |
+| `Temperature`                 | Ambient temperature in Celsius                      | Numeric      |
+| `Humidity`                    | Relative humidity percentage                        | Numeric      |
+| `PM2.5`                        | Concentration of particulate matter 2.5 micrometers | Numeric      |
+| `PM10`                         | Concentration of particulate matter 10 micrometers  | Numeric      |
+| `NO2`                          | Nitrogen dioxide concentration                      | Numeric      |
+| `SO2`                          | Sulfur dioxide concentration                        | Numeric      |
+| `CO`                           | Carbon monoxide concentration                       | Numeric      |
+| `Proximity_to_Industrial_Area` | Distance to nearest industrial area in km          | Numeric      |
+| `Population_Density`          | Number of people per square kilometer               | Numeric      |
+| `Air_Quality`                 | Target variable indicating air quality            | Categorical   |
+
+---
+

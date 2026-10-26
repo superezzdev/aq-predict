@@ -11,3 +11,9 @@ class PredictionModel(BaseModel):
     proximity_to_industrial_areas: float = Field(..., example=5.2)
     population_density: int = Field(..., example=5000)
 
+class PredictionResponse(BaseModel):
+    prediction: str
+    probabilities: float
+
+    class Config:
+        from_attributes = True

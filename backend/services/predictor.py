@@ -11,6 +11,12 @@ class AirQualityPredictor:
 
     def predict(self, X: pd.DataFrame):
         predictions = self.model.predict(X)
-        return predictions
+        return predictions  
+
+    def predict_proba(self, X: pd.DataFrame):
+        probabilities = self.model.predict_proba(X)
+        return probabilities
 
 predictor = AirQualityPredictor()
+
+

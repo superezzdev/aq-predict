@@ -44,3 +44,47 @@ The dataset contains the following features:
 
 ---
 
+## 🛠️ Tech Stack
+
+### Backend:
+- **Language:** Python
+- **Framework:** FastAPI
+- **ASGI Server:** Uvicorn
+- **Validation:** Pydantic
+
+### Frontend:
+- **Framework:** React.js (vite)
+- **Styling:** Tailwind CSS v3
+- **Runtime:** Node.js v22+ & npm
+
+### Data Science & ML:
+- **Data Handling:** Pandas
+- **Numerical Computing:** NumPy & SciPy
+- **Data Visualization:** Matplotlib & Seaborn
+- **Machine Learning Algorithms:** XGBoost, LightGBM, CatBoost, scikit-learn
+- **Deep Learning Framework:** PyTorch
+- **Hyperparameter Optimization:** Optuna
+
+### DevOps & Experiments:
+- **Containerization:** Docker & Docker Desktop
+- **Experimentation:** Jupyter Notebooks
+
+---
+
+## 📁 Project Structure
+
+```bash
+aq-predict/
+│
+├── backend/
+│   ├── artifacts/          # Trained ML models and preprocessors
+│   ├── schemas/
+│   │   └── schema.py         # Pydantic models for validation
+│   ├── services/             # Pipelines and prediction logic
+│   │   ├── __init__.py
+│   │   ├── predictor.py      # Logic to load model and predict
+│   │   └── preprocessing.py  # Logic to clean and prepare user input
+│   ├── Dockerfile             # Docker configuration for backend
+│   ├── requirements.txt      # Backend Python dependencies
+│   └── app.py               # Main FastAPI application entry point
+│

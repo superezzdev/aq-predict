@@ -88,3 +88,61 @@ aq-predict/
 │   ├── requirements.txt      # Backend Python dependencies
 │   └── app.py               # Main FastAPI application entry point
 │
+├── frontend/
+│   ├── public/
+│   ├── src/
+│   │   ├── assets/
+│   │   ├── components/
+│   │   │   └── Navbar.jsx   # Navigation bar component
+│   │   ├── pages/
+│   │   │   ├── Home.jsx        # Home page component
+│   │   │   ├── Predict.jsx     # Prediction form page component
+│   │   │   └── Result.jsx      # Prediction result page component
+│   │   ├── index.css          # Global layout styles
+│   │   ├── App.jsx          # Main React component & Routing logic
+│   │   └── main.jsx         # React entry point
+│   ├── index.html
+│   ├── package.json
+│   ├── package-lock.json
+│   ├── Dockerfile           # Docker configuration for frontend
+│   ├── tailwind.config.js   # Tailwind CSS configuration
+│   └── vite.config.js
+│
+├── data/                  
+│   ├── raw/                  # Raw dataset files
+│   ├── processed/            # Processed dataset files
+│   └── example-submition.csv # Sample submission file
+│
+├── notebooks/              # Data Science workspace
+│   ├── eda.ipynb           # Exploratory Data Analysis notebook
+│   └── model.ipynb         # Model training and evaluation notebook
+│
+├── submission/              # Submission files
+│   
+├── .gitignore
+├── .dockerignore
+├── README.md
+└── docker-compose.yml       # Docker Compose configuration
+```
+---
+
+## 🔁 Workflow
+
+1. **Data Collection**: The dataset contains train and test CSV files with various environmental and demographic features related to air quality.
+2. **Exploratory Data Analysis (EDA)**: Conducted in `eda.ipynb` to understand data distributions and relationships.
+3. **Data Preprocessing**: Handled in `eda.ipynb` and `preprocessing.py` to clean and transform data for modeling.
+4. **Model Training**: Experiments with different algorithms in `model.ipynb`, leading to the selection of a Voting Classifier, combining CatBoost, SVC, and Gradient Boosting with Optimized weights using SLSQP method. This approach give the accuracy score **92.16%** on the validation set, **93%** on the public leaderboard, and **92.33%** on the private leaderboard.
+5. **Model Evaluation**: Performance metrics such as accuracy and F1-score are calculated to assess model performance.
+6. **Model Deployment**: The trained model and preprocessors are saved in the `artifacts/` directory and integrated into the FastAPI app for API-based predictions and served to the React as frontend for user interaction. Then, containerized using Docker for easy deployment.
+
+---
+
+## 📂 Dataset & Credits
+
+The dataset used in this project was sourced from Kaggle.  
+You can access the original dataset and description through the link below:
+
+🔗[Air Quality Dataset](https://www.kaggle.com/competitions/kcvanguard-pretest-competition/data)
+
+We would like to acknowledge and thanks to the dataset creator for making this resource publicly available for research and educational use.
+

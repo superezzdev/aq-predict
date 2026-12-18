@@ -1,141 +1,284 @@
-import { useLocation, Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
+import {
+  ALL_FIELDS,
+  QUALITY_ORDER,
+  QUALITY_TIERS,
+} from "../lib/airQualityConfig";
+import {
+  ActivityIcon,
+  AlertOctagonIcon,
+  AlertTriangleIcon,
+  ArrowRightIcon,
+  CheckCircleIcon,
+  RotateCcwIcon,
+  ShieldCheckIcon,
+  SlidersIcon,
+} from "../components/Icons";
+
+function TierIcon({ status, className }) {
+  switch (status) {
+    case "Good":
+      return <ShieldCheckIcon className={className} />;
+    case "Moderate":
+      return <ActivityIcon className={className} />;
+    case "Poor":
+      return <AlertTriangleIcon className={className} />;
+    case "Hazardous":
+      return <AlertOctagonIcon className={className} />;
+    default:
+      return <ActivityIcon className={className} />;
+  }
+}
+
+function getConfidenceBadge(confidencePercent, serverLevel) {
+  const level =
+    serverLevel ||
+    (confidencePercent >= 85
+      ? "High"
+      : confidencePercent >= 60
+      ? "Moderate"
+      : "Low");
+
+  if (level === "High") {
+    return { label: "High Confidence", cls: "bg-emerald-100/80 text-emerald-800 border-emerald-200" };
+  }
+  if (level === "Moderate") {
+    return { label: "Moderate Confidence", cls: "bg-amber-100/80 text-amber-800 border-amber-200" };
+  }
+  return { label: "Borderline Confidence", cls: "bg-slate-200/80 text-slate-800 border-slate-300" };
+}
 
 function Result() {
   const location = useLocation();
-  console.log(location.state);
-  const { result } = location.state || {};
+  const { result, inputData, timestamp } = location.state || {};
 
-  if (result === undefined) {
+  if (!result || typeof result.prediction !== "string") {
     return (
-      <section className="min-h-screen bg-gradient-to-br from-teal-50 via-white to-blue-50 flex items-center justify-center px-6">
-        <div className="text-center bg-white p-10 rounded-2xl shadow-xl max-w-md w-full border border-slate-100">
-          <div className="mb-6">
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-16 w-16 text-slate-400 mx-auto mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-            <h2 className="text-2xl font-bold text-slate-800 mb-2">
-              No Data Found
-            </h2>
-            <p className="text-slate-500 mb-8">
-              Sorry, there is no prediction result to display.
-            </p>
+      <section className="flex min-h-[calc(100vh-8rem)] items-center justify-center bg-slate-50 px-4 py-12">
+        <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
+          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-500">
+            <ActivityIcon className="h-6 w-6" />
           </div>
-          <Link to="/predict">
-            <button className="w-full py-3 rounded-full font-bold text-white bg-teal-600 hover:bg-teal-700 shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300">
-              Go to Prediction Page
-            </button>
+          <h1 className="text-xl font-bold text-slate-900">
+            No Analysis Available
+          </h1>
+          <p className="mt-2 text-sm text-slate-500">
+            Submit environmental telemetry on the Analyzer page to view a
+            calibrated air quality classification report.
+          </p>
+          <Link
+            to="/predict"
+            className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full bg-teal-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-teal-700"
+          >
+            <span>Go to Air Quality Analyzer</span>
+            <ArrowRightIcon className="h-4 w-4" />
           </Link>
         </div>
       </section>
     );
   }
 
-  const prediction = result.prediction || "Unknown";
-  const confidence = result.probabilities * 100;
+  const prediction = result.prediction;
+  const tier = QUALITY_TIERS[prediction] || QUALITY_TIERS.Moderate;
+  const confidencePct = Math.min(100, Math.max(0, (result.probabilities || 0) * 100));
+  const confidenceBadge = getConfidenceBadge(confidencePct, result.confidence_level);
 
-  const getColorTheme = (status) => {
-    switch (status) {
-      case "Good":
-        return {
-          bg: "bg-green-100",
-          border: "border-green-200",
-          text: "text-green-700",
-          badge: "bg-green-200 text-green-800",
-          icon: "🍃",
-          barBg: "bg-green-500"
-        };
-      case "Moderate":
-        return {
-          bg: "bg-yellow-100",
-          border: "border-yellow-200",
-          text: "text-yellow-700",
-          badge: "bg-yellow-200 text-yellow-800",
-          icon: "😐",
-          barBg: "bg-yellow-500"
-        };
-      case "Poor":
-        return {
-          bg: "bg-orange-100",
-          border: "border-orange-200",
-          text: "text-orange-700",
-          badge: "bg-orange-200 text-orange-800",
-          icon: "😷",
-          barBg: "bg-orange-500"
-        };
-      case "Hazardous":
-        return {
-          bg: "bg-red-100",
-          border: "border-red-200",
-          text: "text-red-700",
-          badge: "bg-red-200 text-red-800",
-          icon: "☠️",
-          barBg: "bg-red-600"
-        };
-      default: // Unknown
-        return {
-          bg: "bg-slate-100",
-          border: "border-slate-200",
-          text: "text-slate-700",
-          badge: "bg-slate-200 text-slate-800",
-          icon: "❓",
-          barBg: "bg-slate-400"
-        };
-    }
+  const classProbs = result.class_probabilities || {
+    [prediction]: result.probabilities || 0,
   };
 
-  const theme = getColorTheme(prediction);
+  const formattedTime = timestamp
+    ? new Date(timestamp).toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit",
+      })
+    : null;
 
   return (
-    <section className="min-h-screen bg-gradient-to-br from-teal-50 via-white to-blue-50 flex items-center justify-center px-6">
-      <div className="w-full max-w-lg bg-white rounded-2xl shadow-xl overflow-hidden border border-slate-100">
-        
-        <div className="text-center pt-10 px-10 pb-4">
-          <span className="inline-block bg-teal-100 text-teal-800 px-4 py-1 rounded-full text-sm font-semibold mb-4">
-            Prediction Result
-          </span>
-          <h1 className="text-3xl font-extrabold text-slate-900">
-            Air Quality Status
-          </h1>
-        </div>
-
-        <div className={`mx-6 my-4 p-6 rounded-xl border-2 flex flex-col items-center ${theme.bg} ${theme.border}`}>
-          
-          <div className="text-7xl mb-4 animate-bounce-slow">
-            {theme.icon}
-          </div>
-
-          <span className={`px-6 py-2 rounded-full text-lg font-bold mb-6 shadow-sm ${theme.badge}`}>
-            {prediction}
-          </span>
-
-          <div className="w-full text-center">
-            <p className={`text-sm font-medium mb-2 ${theme.text}`}>
-              Confidence Level
+    <section className="min-h-[calc(100vh-8rem)] bg-slate-50 py-10 px-4 sm:px-6 lg:py-14">
+      <div className="mx-auto max-w-4xl space-y-6 animate-slide-up">
+        {/* Top Action Header */}
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+              Diagnostic Classification Report
+              {formattedTime ? ` · Generated ${formattedTime}` : ""}
             </p>
-            <div className="flex items-center justify-between mb-1">
-              <span className={`text-4xl font-extrabold ${theme.text}`}>
-                {confidence.toFixed(2)}%
-              </span>
-              <span className={`text-sm font-medium ${theme.text}`}>Very Confident</span>
+            <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-slate-900">
+              Air Quality Assessment
+            </h1>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3">
+            {inputData && (
+              <Link
+                to="/predict"
+                state={{ initialData: inputData }}
+                className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 shadow-sm transition-colors hover:bg-slate-50"
+              >
+                <SlidersIcon className="h-3.5 w-3.5" />
+                <span>Adjust Parameters</span>
+              </Link>
+            )}
+            <Link
+              to="/predict"
+              className="inline-flex items-center gap-1.5 rounded-full bg-slate-900 px-4 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-slate-800"
+            >
+              <RotateCcwIcon className="h-3.5 w-3.5" />
+              <span>New Analysis</span>
+            </Link>
+          </div>
+        </div>
+
+        {/* Main Verdict + Probability Grid */}
+        <div className="grid gap-6 lg:grid-cols-12">
+          {/* Primary Verdict Card */}
+          <div
+            className={`lg:col-span-7 rounded-2xl border p-6 shadow-sm ring-1 ${tier.surface} ${tier.ring}`}
+          >
+            <div className="flex items-start justify-between gap-4">
+              <div className="flex items-center gap-3.5">
+                <div
+                  className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl shadow-sm ${tier.iconBg}`}
+                >
+                  <TierIcon status={prediction} className="h-6 w-6" />
+                </div>
+                <div>
+                  <span
+                    className={`inline-block rounded-full border px-2.5 py-0.5 text-xs font-bold uppercase tracking-wide ${tier.badge}`}
+                  >
+                    {tier.label}
+                  </span>
+                  <h2 className="mt-1 text-xl font-bold text-slate-900">
+                    {tier.headline}
+                  </h2>
+                </div>
+              </div>
             </div>
-            
-            <div className="w-full h-3 bg-slate-200 rounded-full overflow-hidden shadow-inner">
-              <div 
-                className={`h-full rounded-full transition-all duration-1000 ease-out ${theme.barBg}`}
-                style={{ width: `${confidence}%` }} 
-              ></div>
+
+            <p className="mt-4 text-sm leading-relaxed text-slate-700">
+              {tier.summary}
+            </p>
+
+            {/* Confidence Bar */}
+            <div className="mt-6 rounded-xl border border-white/80 bg-white/80 p-4 backdrop-blur">
+              <div className="flex items-baseline justify-between gap-2">
+                <div>
+                  <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                    Peak Model Confidence
+                  </span>
+                  <div className={`mt-0.5 font-mono text-3xl font-bold tabular-nums ${tier.accentText}`}>
+                    {confidencePct.toFixed(1)}%
+                  </div>
+                </div>
+                <span
+                  className={`rounded-full border px-3 py-1 text-xs font-semibold ${confidenceBadge.cls}`}
+                >
+                  {confidenceBadge.label}
+                </span>
+              </div>
+
+              <div className="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-slate-200/80">
+                <div
+                  className={`h-full rounded-full transition-all duration-700 ease-out ${tier.bar}`}
+                  style={{ width: `${confidencePct}%` }}
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Per-Class Probability Breakdown */}
+          <div className="lg:col-span-5 rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm">
+            <h3 className="text-sm font-bold text-slate-900">
+              Class Probability Distribution
+            </h3>
+            <p className="mt-0.5 text-xs text-slate-500">
+              Soft-voting confidence across all four air quality tiers
+            </p>
+
+            <div className="mt-5 space-y-4">
+              {QUALITY_ORDER.map((cls) => {
+                const prob = (classProbs[cls] ?? 0) * 100;
+                const clsTheme = QUALITY_TIERS[cls];
+                const isWinner = cls === prediction;
+                return (
+                  <div key={cls}>
+                    <div className="mb-1.5 flex items-center justify-between text-xs">
+                      <span
+                        className={`font-semibold ${
+                          isWinner ? "text-slate-900" : "text-slate-500"
+                        }`}
+                      >
+                        {cls}
+                        {isWinner && (
+                          <span className="ml-1.5 text-[10px] uppercase tracking-wider text-teal-600">
+                            (Predicted)
+                          </span>
+                        )}
+                      </span>
+                      <span className="font-mono font-semibold text-slate-700 tabular-nums">
+                        {prob.toFixed(1)}%
+                      </span>
+                    </div>
+                    <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                      <div
+                        className={`h-full rounded-full transition-all duration-700 ${
+                          isWinner ? clsTheme.bar : "bg-slate-300"
+                        }`}
+                        style={{ width: `${Math.min(100, Math.max(0, prob))}%` }}
+                      />
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </div>
         </div>
 
-        <div className="p-6 pt-2">
-          <Link to="/predict">
-            <button className="w-full py-4 rounded-full font-bold text-lg text-white bg-teal-600 hover:bg-teal-700 shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300">
-              Predict Again 🔄
-            </button>
-          </Link>
+        {/* Health Advisory */}
+        <div className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm">
+          <h3 className="text-sm font-bold text-slate-900">
+            Recommended Health & Exposure Guidance
+          </h3>
+          <ul className="mt-4 grid gap-3 sm:grid-cols-3">
+            {tier.advisories.map((tip) => (
+              <li
+                key={tip}
+                className="flex items-start gap-2.5 rounded-xl border border-slate-100 bg-slate-50/70 p-3.5 text-xs leading-relaxed text-slate-700"
+              >
+                <CheckCircleIcon className={`mt-0.5 h-4 w-4 shrink-0 ${tier.accentText}`} />
+                <span>{tip}</span>
+              </li>
+            ))}
+          </ul>
         </div>
 
+        {/* Submitted Telemetry Snapshot */}
+        {inputData && (
+          <div className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm">
+            <h3 className="text-sm font-bold text-slate-900">
+              Submitted Telemetry Snapshot
+            </h3>
+            <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+              {ALL_FIELDS.map((field) => (
+                <div
+                  key={field.key}
+                  className="rounded-xl border border-slate-100 bg-slate-50/60 px-3.5 py-2.5"
+                >
+                  <div className="truncate text-[11px] font-medium text-slate-500">
+                    {field.label}
+                  </div>
+                  <div className="mt-0.5 flex items-baseline gap-1">
+                    <span className="font-mono text-sm font-semibold text-slate-900 tabular-nums">
+                      {inputData[field.key]}
+                    </span>
+                    <span className="text-[11px] text-slate-400">{field.unit}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
     </section>
   );

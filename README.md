@@ -197,14 +197,36 @@ npm run dev
 
 ## Option 2: Docker Setup
 
-Make sure you have installed docker desktop in your machine.
+Make sure you have installed Docker Desktop on your machine.
 
-### 1. Build and Run with Docker Compose
+### Production Build (Nginx + Uvicorn)
 
 ```bash
-docker-compose up --build
+cp .env.example .env
+docker compose up --build
 ```
-This command will build and start both the backend and frontend services defined in the `docker-compose.yml` file.
+- Frontend (Nginx): `http://localhost:8080`
+- Backend API: `http://localhost:8000` (health check at `/health`, docs at `/docs`)
+
+### Development Mode (Hot Reload)
+
+```bash
+docker compose -f docker-compose.dev.yml up --build
+```
+- Frontend (Vite dev server): `http://localhost:5173`
+- Backend API (Uvicorn reload): `http://localhost:8000`
+
+## Option 3: Cloud Deployment (Vercel + Render / Railway)
+
+1. **Deploy Backend (`backend/`)**:
+   - **Render**: Create a new Blueprint from this repository using `render.yaml` (or a Web Service with Docker runtime, Root Directory `backend`, Health Check Path `/health`).
+   - **Railway**: Create a service from this repo with Root Directory `backend` (uses `backend/railway.json` + `backend/Dockerfile`).
+   - Copy your deployed backend URL (e.g. `https://airguard-api.onrender.com`).
+2. **Deploy Frontend (`frontend/`) on Vercel**:
+   - Import the repository in Vercel with Root Directory set to `frontend` (`frontend/vercel.json` handles SPA routing).
+   - Add environment variable: `VITE_API_URL=https://airguard-api.onrender.com` (no trailing slash).
+3. **Connect CORS**:
+   - In Render/Railway environment variables, set `ALLOWED_ORIGINS` to your Vercel URL (e.g. `https://your-app.vercel.app`) and optionally `ALLOWED_ORIGIN_REGEX=https://.*\.vercel\.app` for preview deployments.
 
 ## Access the Application
 

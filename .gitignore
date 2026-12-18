@@ -25,3 +25,7 @@ dist-ssr
 __pycache__/
 catboost_info/
 .vscode/
+.venv/
+venv/
+.pytest_cache/
+.env

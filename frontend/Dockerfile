@@ -1,18 +1,27 @@
-FROM node:24-alpine
+# Stage 1: Build optimized static bundle
+FROM node:24-alpine AS builder
 
-# Set working directory
 WORKDIR /app
 
-# Install dependencies
 COPY package.json package-lock.json* ./
+RUN npm ci
 
-RUN npm install
-
-# Copy application code
 COPY . .
 
-# Expose the port the frontend runs on
-EXPOSE 5173
+ARG VITE_API_URL=/api
+ENV VITE_API_URL=$VITE_API_URL
 
-# Command to run the frontend development server
-CMD ["npm", "run", "dev", "--", "--host"]
+RUN npm run build
+
+# Stage 2: Serve static assets with Nginx
+FROM nginx:1.27-alpine
+
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=builder /app/dist /usr/share/nginx/html
+
+EXPOSE 80
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 \
+    CMD wget -qO- http://127.0.0.1:80/ >/dev/null || exit 1
+
+CMD ["nginx", "-g", "daemon off;"]

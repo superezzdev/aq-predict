@@ -1,52 +1,88 @@
+import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
+import { checkApiHealth } from "../lib/api";
+import { AirGuardLogo, ArrowRightIcon } from "./Icons";
 
 function Navbar() {
   const location = useLocation();
+  const [apiOnline, setApiOnline] = useState(null);
 
-  const getLinkClass = (path) => {
-    const baseClass = "transition duration-300 font-medium";
-    const activeClass = "text-teal-600 font-bold";
-    const inactiveClass = "text-slate-500 hover:text-teal-600";
+  useEffect(() => {
+    let active = true;
+    checkApiHealth().then((res) => {
+      if (active) setApiOnline(res.online);
+    });
+    return () => {
+      active = false;
+    };
+  }, [location.pathname]);
 
-    return location.pathname === path 
-      ? `${baseClass} ${activeClass}` 
-      : `${baseClass} ${inactiveClass}`;
+  const navLinkClass = (path) => {
+    const isActive = location.pathname === path;
+    return `text-sm font-medium transition-colors duration-200 ${
+      isActive ? "text-slate-900 font-semibold" : "text-slate-500 hover:text-slate-900"
+    }`;
   };
 
   return (
-    <nav className="bg-white/80 backdrop-blur-md border-b border-slate-100 sticky top-0 z-50 transition-all duration-300">
-      <div className="container mx-auto px-6 py-4 flex justify-between items-center">
-        
-        <Link to="/" className="group flex items-center gap-2">
-          <span className="text-2xl group-hover:animate-bounce-slow filter drop-shadow-sm">
-            🍃
-          </span>
-          <span className="text-2xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-teal-500 to-emerald-700 tracking-tight">
-            AirGuard
-          </span>
+    <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/80 backdrop-blur-xl">
+      <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6">
+        <Link
+          to="/"
+          className="group flex items-center gap-2.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 rounded-lg"
+        >
+          <AirGuardLogo className="h-8 w-8 transition-transform duration-200 group-hover:scale-105" />
+          <div className="flex flex-col">
+            <span className="text-base font-extrabold tracking-tight text-slate-900 leading-none">
+              AirGuard
+            </span>
+            <span className="text-[11px] font-medium text-slate-400 tracking-wide">
+              Environmental AI
+            </span>
+          </div>
         </Link>
 
-        <div className="flex items-center space-x-8">
-          
-          <Link to="/" className={getLinkClass("/")}>
-            Home
+        <nav className="flex items-center gap-6" aria-label="Main navigation">
+          <Link to="/" className={navLinkClass("/")}>
+            Overview
+          </Link>
+          <Link to="/predict" className={navLinkClass("/predict")}>
+            Analyzer
           </Link>
 
-          <Link to="/predict">
-            <button className={`
-              px-6 py-2 rounded-full font-semibold transition-all duration-300 shadow-md hover:shadow-lg transform hover:-translate-y-0.5
-              ${location.pathname === "/predict" 
-                ? "bg-teal-700 text-white ring-2 ring-teal-200" 
-                : "bg-teal-500 text-white hover:bg-teal-600"    
-              }
-            `}>
-              Start Predict ✨
-            </button>
-          </Link>
+          <div className="hidden sm:flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-600">
+            <span
+              className={`h-2 w-2 rounded-full ${
+                apiOnline === true
+                  ? "bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.65)]"
+                  : apiOnline === false
+                  ? "bg-rose-500"
+                  : "bg-slate-300 animate-pulse"
+              }`}
+            />
+            <span>
+              {apiOnline === true
+                ? "Model Online"
+                : apiOnline === false
+                ? "API Offline"
+                : "Checking API"}
+            </span>
+          </div>
 
-        </div>
+          <Link
+            to="/predict"
+            className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-2 ${
+              location.pathname === "/predict"
+                ? "bg-slate-900 text-white shadow-sm"
+                : "bg-teal-600 text-white shadow-sm hover:bg-teal-700 hover:shadow"
+            }`}
+          >
+            <span>Run Analysis</span>
+            <ArrowRightIcon className="h-3.5 w-3.5" />
+          </Link>
+        </nav>
       </div>
-    </nav>
+    </header>
   );
 }
 

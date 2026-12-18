@@ -146,3 +146,73 @@ You can access the original dataset and description through the link below:
 
 We would like to acknowledge and thanks to the dataset creator for making this resource publicly available for research and educational use.
 
+---
+
+## 🚀 How to Run
+
+
+
+## Clone the Repository
+
+```bash
+git clone https://github.com/superezzdev/aq-predict
+cd aq-predict
+```
+
+## Option 1: Manual Setup
+
+In option 1, to run this project on your local machine, you need to run the backend and frontend in separate terminals.
+
+### 1. Setup Backend (Terminal 1)
+
+```bash
+# Create Virtual Environment
+python -m venv venv
+source venv/bin/activate      # On Linux/macOS
+venv\Scripts\activate.bat     # On Windows
+
+cd backend
+
+# Install Dependencies
+pip install -r requirements.txt
+
+# Run the FastAPI Server
+python app.py
+
+# The Backend API will be accessible at http://127.0.0.1:8000
+```
+### 2. Setup Frontend (Terminal 2)
+
+```bash
+# Navigate to Frontend Directory
+cd frontend
+
+# Install Dependencies
+npm install
+
+# Run the Vite Development Server
+npm run dev 
+# The Frontend will be accessible at http://localhost:5173 (or another port if 5173 is occupied)
+``` 
+
+## Option 2: Docker Setup
+
+Make sure you have installed docker desktop in your machine.
+
+### 1. Build and Run with Docker Compose
+
+```bash
+docker-compose up --build
+```
+This command will build and start both the backend and frontend services defined in the `docker-compose.yml` file.
+
+## Access the Application
+
+Open your web browser and navigate to the URL shown in your frontend terminal (usually http://localhost:5173).
+
+1. Click on the "Start Prediction" button to navigate to the prediction form.
+2. Fill in the required environmental and meteorological data.
+3. Submit the form to receive air quality predictions.
+
+---
+
